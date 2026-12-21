@@ -1,0 +1,9 @@
+{
+  "name": "大航海：繞道東方",
+  "short_name": "繞道東方",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0e1b2a",
+  "theme_color": "#1a2b3c",
+  "orientation": "portrait"
+}

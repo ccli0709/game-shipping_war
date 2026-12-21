@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#101d2c" />
+    <link rel="manifest" href="./manifest.json" />
+    <title>大航海：繞道東方 | 商業策略原型</title>
+    <script type="module" crossorigin src="./assets/index-D7ZoFAt-.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Dsiw14hg.css">
+  </head>
+  <body>
+    <div id="app">
+      <div id="canvas-wrap" data-dev-module="src/render/mapScene.ts · MapScene"></div>
+
+      <!-- Top HUD: Resources & Date -->
+      <header id="top-hud" data-dev-module="src/ui/hud.ts · TopHUD">
+        <div class="hud-row">
+          <div class="stat-pill" title="杜卡特金幣">
+            <span class="stat-label">杜卡特</span>
+            <span id="stat-ducats" class="stat-val gold">1,200</span>
+          </div>
+          <div class="stat-pill" title="上季淨利">
+            <span class="stat-label">季淨利</span>
+            <span id="stat-net" class="stat-val">+0</span>
+          </div>
+          <div class="stat-pill" title="王室特許聲望">
+            <span class="stat-label">王室</span>
+            <span id="stat-favor" class="stat-val">10</span>
+          </div>
+          <div class="stat-pill" title="導航科技等級">
+            <span class="stat-label">航海術</span>
+            <span id="stat-tech" class="stat-val">Lv.1</span>
+          </div>
+        </div>
+        <div class="hud-subrow">
+          <span id="stat-date">1488年 Q1</span>
+          <span id="stat-ap">總督令: 3/3</span>
+          <span id="stat-ships">艦隊: 1/3</span>
+          <div class="hud-actions">
+            <button id="btn-view-toggle" class="mini-btn accent" type="button">⛵ 船隻視角</button>
+            <button id="btn-dev-admin" class="mini-btn dev" type="button">DEV</button>
+            <button id="btn-reset" class="mini-btn" type="button">重開</button>
+          </div>
+        </div>
+        <div id="ship-cam-bar" class="ship-cam-bar hidden">
+          <span class="muted">追蹤船隻：</span>
+          <select id="ship-camera-select" class="mini-select"></select>
+        </div>
+      </header>
+
+      <!-- Uncharted Waters Origin Style Overlays (Visible in Ship View) -->
+      <aside id="origin-waters-badge" class="origin-badge hidden" data-dev-module="src/ui/hud.ts · OriginWatersBadge">
+        <div class="origin-badge-title">
+          <span class="ship-emblem">⛵</span>
+          <span id="waters-status-text">Safe Waters</span>
+        </div>
+        <div id="waters-subtext" class="origin-badge-sub">航向：威尼斯 · 第 1 季</div>
+        <div class="origin-inspect-bar">
+          <button id="btn-ship-reset" class="inspect-btn" type="button" title="重設視角">↺ 重設</button>
+        </div>
+        <div id="ship-inspect-readout" class="origin-inspect-meta">1.0x · 16°</div>
+      </aside>
+
+      <aside id="origin-minimap-panel" class="origin-minimap hidden" data-dev-module="src/ui/hud.ts · OriginMinimap">
+        <div class="minimap-header">
+          <span id="minimap-season">Q1 · Daytime</span>
+        </div>
+        <div class="minimap-radar">
+          <svg id="minimap-svg" viewBox="0 0 100 100" aria-hidden="true"></svg>
+        </div>
+        <div id="minimap-distances" class="minimap-list"></div>
+      </aside>
+
+      <div id="origin-helm" class="origin-helm hidden" title="左右拖曳舵輪調整海景視角" data-dev-module="src/render/shipView.ts · HelmControl">
+        <div id="helm-wheel" class="helm-wheel">☸</div>
+      </div>
+
+      <!-- World Chart Bottom-Left Style & Layer Controls -->
+      <div id="chart-controls" class="chart-controls" data-dev-module="src/render/mapScene.ts · ChartControls">
+        <div id="chart-layer-popover" class="chart-layer-popover hidden">
+          <label class="layer-check"><input type="checkbox" data-layer="routes" checked /><span>航線</span></label>
+          <label class="layer-check"><input type="checkbox" data-layer="ports" checked /><span>港口</span></label>
+          <label class="layer-check"><input type="checkbox" data-layer="buildings" checked /><span>建築與水手</span></label>
+          <label class="layer-check"><input type="checkbox" data-layer="ships" checked /><span>商船</span></label>
+          <label class="layer-check"><input type="checkbox" data-layer="grid" checked /><span>羅盤經緯</span></label>
+        </div>
+        <div class="chart-btn-row">
+          <button id="btn-map-style" class="chart-ctrl-btn" type="button">🎨 羊皮紙</button>
+          <button id="btn-map-layers" class="chart-ctrl-btn" type="button">🗂️ 圖層</button>
+        </div>
+      </div>
+
+      <!-- Toast / Event Banner -->
+      <div id="toast-banner" class="hidden"></div>
+
+      <!-- Selected Port Quick Card (Floating above bottom sheet) -->
+      <section id="port-card" class="hidden" data-dev-module="src/ui/hud.ts · PortCard">
+        <div class="port-card-head">
+          <div>
+            <h2 id="port-name">里斯本</h2>
+            <p id="port-meta" class="muted">母港 · 歐洲樞紐</p>
+          </div>
+          <button id="port-close" class="icon-btn" type="button" aria-label="關閉">✕</button>
+        </div>
+        <div id="port-body"></div>
+      </section>
+
+      <!-- Bottom Control Dock -->
+      <footer id="bottom-dock" data-dev-module="src/ui/hud.ts · BottomDock">
+        <div id="panel-content" class="panel-scroll" data-dev-module="src/ui/hud.ts · RoutesPanel"></div>
+        <div class="dock-actions">
+          <nav class="tab-bar" role="tablist">
+            <button class="tab-btn active" data-tab="routes" type="button">航線</button>
+            <button class="tab-btn" data-tab="ports" type="button">建設</button>
+            <button class="tab-btn" data-tab="tech" type="button">王室科技</button>
+            <button class="tab-btn" data-tab="ledger" type="button">財報</button>
+          </nav>
+          <button id="btn-next-turn" class="primary-cta" type="button">
+            揚帆推進一季 ▶
+          </button>
+        </div>
+      </footer>
+
+      <!-- Developer Admin Modal -->
+      <div id="dev-admin-modal" class="dev-modal hidden" role="dialog" aria-label="開發者後台管理">
+        <div class="dev-modal-card">
+          <div class="port-card-head">
+            <div>
+              <h2>🛠 開發者後台管理</h2>
+              <p id="dev-state-summary" class="muted">載入狀態中...</p>
+            </div>
+            <button id="dev-close" class="icon-btn" type="button" aria-label="關閉">✕</button>
+          </div>
+
+          <label class="dev-toggle-row">
+            <input id="chk-dev-modules" type="checkbox" />
+            <span>顯示各畫面對應的程式模組名稱</span>
+          </label>
+
+          <div class="dev-section-title">數值與進度調試</div>
+          <div class="dev-grid">
+            <button id="dev-add-1k" class="btn-sm" type="button">+1,000 金幣</button>
+            <button id="dev-add-10k" class="btn-sm" type="button">+10,000 金幣</button>
+            <button id="dev-add-favor" class="btn-sm secondary" type="button">+20 王室聲望</button>
+            <button id="dev-refill-ap" class="btn-sm secondary" type="button">補滿總督令</button>
+            <button id="dev-max-tech" class="btn-sm" type="button">科技直達 Lv.5</button>
+            <button id="dev-unlock-all" class="btn-sm" type="button">開通全部港口</button>
+            <button id="dev-clear-sat" class="btn-sm secondary" type="button">清空市場飽和</button>
+            <button id="dev-copy-json" class="btn-sm secondary" type="button">複製存檔 JSON</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

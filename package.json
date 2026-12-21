@@ -1,0 +1,10 @@
+{
+  "name": "game-skill-workspace",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix age-of-discovery run dev --",
+    "build": "npm --prefix age-of-discovery run build",
+    "preview": "npm --prefix age-of-discovery run preview --",
+    "test": "npm --prefix age-of-discovery run test"
+  }
+}
