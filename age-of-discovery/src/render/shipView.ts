@@ -98,7 +98,7 @@ export class ShipViewLayer {
 
   public mount(wrap: HTMLElement): void {
     this.ship3d.mount(wrap);
-    void this.ship3d.loadModel('/models/ship.glb');
+    void this.ship3d.loadModel(`${import.meta.env.BASE_URL}models/ship.glb`);
   }
 
   public setVisible(visible: boolean): void {
