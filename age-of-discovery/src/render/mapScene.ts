@@ -71,8 +71,9 @@ export class MapScene {
 
   public init(wrap: HTMLElement): void {
     wrap.appendChild(this.app.canvas);
+    this.shipView.mount(wrap);
     this.app.stage.addChild(this.world);
-    this.shipView.container.visible = false;
+    this.shipView.setVisible(false);
     this.app.stage.addChild(this.shipView.container);
     this.shipView.resize(this.app.screen.width, this.app.screen.height);
     window.addEventListener('resize', () => {
@@ -110,7 +111,7 @@ export class MapScene {
     this.viewMode = mode;
     if (shipId) this.activeShipId = shipId;
     this.world.visible = mode === 'chart';
-    this.shipView.container.visible = mode === 'ship';
+    this.shipView.setVisible(mode === 'ship');
     if (mode === 'ship') {
       this.shipView.resize(this.app.screen.width, this.app.screen.height);
     }

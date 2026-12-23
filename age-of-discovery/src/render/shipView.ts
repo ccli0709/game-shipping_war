@@ -1,5 +1,6 @@
 import { Container, FillGradient, Graphics, Text } from 'pixi.js';
 import { GameState, ShipState } from '../sim/types';
+import { Ship3DViewer } from './ship3d';
 
 interface CloudItem {
   g: Graphics;
@@ -46,6 +47,8 @@ export class ShipViewLayer {
   private currentYaw = 0.28;
   private targetZoom = 1.0;
   private currentZoom = 1.0;
+  private ship3d = new Ship3DViewer();
+  private use3D = true;
 
   constructor() {
     this.nameTag = new Text({
@@ -85,7 +88,26 @@ export class ShipViewLayer {
 
     this.buildClouds();
     this.buildWaves();
-    this.redrawProjectedShip(this.currentYaw);
+    if (this.use3D) {
+      this.shipBody.visible = false;
+      this.shipReflection.visible = false;
+    } else {
+      this.redrawProjectedShip(this.currentYaw);
+    }
+  }
+
+  public mount(wrap: HTMLElement): void {
+    this.ship3d.mount(wrap);
+    void this.ship3d.loadModel('/models/ship.glb');
+  }
+
+  public setVisible(visible: boolean): void {
+    this.container.visible = visible;
+    this.ship3d.setVisible(visible && this.use3D);
+  }
+
+  public async loadShipModel(url: string): Promise<boolean> {
+    return this.ship3d.loadModel(url);
   }
 
   public setSteer(deltaNormalized: number): void {
@@ -114,6 +136,7 @@ export class ShipViewLayer {
   public resize(width: number, height: number): void {
     this.width = width;
     this.height = height;
+    this.ship3d.resize(width, height);
     const horizonY = height * 0.44;
 
     const skyGrad = new FillGradient({
@@ -294,8 +317,10 @@ export class ShipViewLayer {
     if (Math.abs(yawDiff) > 0.002 || Math.abs(zoomDiff) > 0.002) {
       this.currentYaw += yawDiff * Math.min(1, dt * 10);
       this.currentZoom += zoomDiff * Math.min(1, dt * 10);
-      this.redrawProjectedShip(this.currentYaw + this.steerOffset * 0.25);
-    } else if (Math.abs(this.steerOffset) > 0.01) {
+      if (!this.use3D) {
+        this.redrawProjectedShip(this.currentYaw + this.steerOffset * 0.25);
+      }
+    } else if (!this.use3D && Math.abs(this.steerOffset) > 0.01) {
       this.redrawProjectedShip(this.currentYaw + this.steerOffset * 0.25);
     }
 
@@ -370,6 +395,16 @@ export class ShipViewLayer {
     for (const crew of this.deckCrew) {
       crew.phase += dt * 1.7;
       crew.g.position.set(crew.baseZ * sin + Math.sin(crew.phase) * 5, 2);
+    }
+
+    if (this.use3D) {
+      this.ship3d.update(dt, {
+        yaw: this.currentYaw,
+        zoom: this.currentZoom,
+        steerOffset: this.steerOffset,
+        bob,
+        roll
+      });
     }
 
     if (activeShip) {
